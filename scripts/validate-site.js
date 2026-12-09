@@ -178,8 +178,25 @@ for (const [file, pattern] of [
 ]) assert(!pattern.test(read(file)), `${file}: production-visible media placeholder wording remains`);
 
 const give = read('give.html');
-const giveOutboundAnchors = [...give.matchAll(/<a\b[^>]*\bhref=["'](https?:\/\/[^"']+)["'][^>]*>/gi)].map(match => match[1]);
-assert(giveOutboundAnchors.length === 0, `give.html: unverified outbound anchor(s): ${giveOutboundAnchors.join(', ')}`);
+// P08: fail closed for every outbound Give-page link except the exact church-supplied HOME URL.
+const approvedChurchCenterHome = 'https://everettcog.churchcenter.com/home';
+const giveAnchors = [...give.matchAll(/<a\b([^>]*)>/gi)].map(match => ({
+  tag: match[0],
+  href: match[1].match(/\bhref\s*=\s*(["'])(.*?)\1/i)?.[2] || ''
+}));
+assert(giveAnchors.every(({ href }) => href && !/^(?:javascript|data|file|ftp):|^\/\//i.test(href)),
+  'give.html: missing or unsafe anchor URL');
+const giveOutboundAnchors = giveAnchors.filter(({ href }) => /^https?:\/\//i.test(href));
+assert(giveOutboundAnchors.length === 1 && giveOutboundAnchors[0].href === approvedChurchCenterHome,
+  `give.html: only one exact pastor-supplied Church Center HOME anchor allowed: ${giveOutboundAnchors.map(a => a.href).join(', ')}`);
+if (giveOutboundAnchors.length === 1) {
+  const link = giveOutboundAnchors[0].tag;
+  const rel = link.match(/\brel\s*=\s*(["'])([^"']*)\1/i)?.[2].toLowerCase().split(/\s+/) || [];
+  assert(/\btarget\s*=\s*(["'])_blank\1/i.test(link) && rel.includes('noopener') && rel.includes('noreferrer'),
+    'give.html: Church Center outbound link lacks safe new-tab protection');
+}
+assert(!/<form\b|<input\b|<textarea\b|<iframe\b|<select\b/i.test(give),
+  'give.html: an on-site payment collection surface is prohibited');
 
 if (failures.length) {
   console.error(`Full-site validation failed with ${failures.length} issue(s):`);

@@ -86,10 +86,37 @@ assert(!/<form\b|<input\b|<textarea\b/i.test(contact),'Contact: unapproved stati
 assert(/target="_blank"\s+rel="noopener noreferrer"/.test(contact),'Contact: external-link protection missing');
 
 const give = read('give.html');
-for (const marker of ['will not collect or store your card, bank account, or other payment information','verified external giving provider','tel:+18146529287']) assert(give.includes(marker),`Give: safeguard missing: ${marker}`);
-assert(!/<form\b|<input\b|<iframe\b/i.test(give),'Give: payment collection surface detected');
-const giveOutboundAnchors = [...give.matchAll(/<a\b[^>]*\bhref=["'](https?:\/\/[^"']+)["'][^>]*>/gi)].map(match => match[1]);
-assert(giveOutboundAnchors.length === 0,`Give: unverified outbound anchor detected: ${giveOutboundAnchors.join(', ')}`);
+const approvedChurchCenterHome = 'https://everettcog.churchcenter.com/home';
+// P08: this church-supplied QR opens a HOME portal; the receiving account is not independently verified.
+for (const marker of [
+  'will not collect or store your card, bank account, or other payment information',
+  'Visit the Church Center portal.',
+  'choose Give if that option is available',
+  'This is not a direct donation form',
+  'tel:+18146529287',
+  'href="contact.html"'
+]) assert(give.includes(marker), `Give: safeguard missing: ${marker}`);
+assert(!/<form\b|<input\b|<textarea\b|<iframe\b|<select\b/i.test(give),
+  'Give: on-site payment collection surface detected');
+assert(!/verified external giving provider|verified giving link will open/i.test(give),
+  'Give: church beneficiary must not be described as independently verified');
+const giveAnchors = [...give.matchAll(/<a\b([^>]*)>/gi)].map(match => ({
+  tag: match[0],
+  href: match[1].match(/\bhref\s*=\s*(["'])(.*?)\1/i)?.[2] || ''
+}));
+assert(giveAnchors.every(({ href }) => href && !/^(?:javascript|data|file|ftp):|^\/\//i.test(href)),
+  'Give: missing or unsafe anchor URL');
+const giveOutboundAnchors = giveAnchors.filter(({ href }) => /^https?:\/\//i.test(href));
+assert(giveOutboundAnchors.length === 1 && giveOutboundAnchors[0].href === approvedChurchCenterHome,
+  `Give: only one exact pastor-supplied Church Center HOME anchor allowed: ${giveOutboundAnchors.map(a => a.href).join(', ')}`);
+if (giveOutboundAnchors.length === 1) {
+  const approvedAnchor = giveOutboundAnchors[0].tag;
+  const rel = approvedAnchor.match(/\brel\s*=\s*(["'])([^"']*)\1/i)?.[2].toLowerCase().split(/\s+/) || [];
+  assert(/\btarget\s*=\s*(["'])_blank\1/i.test(approvedAnchor) && rel.includes('noopener') && rel.includes('noreferrer'),
+    'Give: Church Center outbound link must open in a protected new tab');
+  assert(/Open Church Center/i.test(give),
+    'Give: accessible Open Church Center action must be present');
+}
 
 const mainCss = read('assets/css/main.css');
 const componentCss = read('assets/css/components.css');
