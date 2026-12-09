@@ -1016,6 +1016,7 @@ test('P08 homepage QR CSS preserves desktop four, tablet two and mobile one with
   assert.match(css,/\.service-strip--home \.service-strip__grid\{grid-template-columns:repeat\(4,minmax\(0,1fr\)\)\}/);
   assert.match(css,/@media\(max-width:900px\)\{\.service-strip--home \.service-strip__grid\{grid-template-columns:repeat\(2,minmax\(0,1fr\)\)\}/);
   assert.match(css,/@media\(max-width:620px\)\{\.service-strip--home \.service-strip__grid\{grid-template-columns:1fr\}/);
+  assert.match(css,/\.service-strip--home \.service-strip__grid>div\{[^}]*display:flex;flex-direction:column;align-items:center;justify-content:center/);
   assert.match(css,/\.service-strip--home \.service-strip__give-qr\{[^}]*width:9\.5rem;max-width:100%;height:auto/);
   assert.match(css,/\.service-strip--home \.service-strip__give-link:focus-visible\{outline:3px/);
 });
