@@ -86,13 +86,13 @@ assert(!/<form\b|<input\b|<textarea\b/i.test(contact),'Contact: unapproved stati
 assert(/target="_blank"\s+rel="noopener noreferrer"/.test(contact),'Contact: external-link protection missing');
 
 const give = read('give.html');
-const approvedChurchCenterHome = 'https://everettcog.churchcenter.com/home';
-// P08: this church-supplied QR opens a HOME portal; the receiving account is not independently verified.
+const approvedGivingUrl = 'https://everettcog.churchcenter.com/giving';
+// P08: this church-supplied QR opens the giving page; the receiving account is not independently verified.
 for (const marker of [
   'will not collect or store your card, bank account, or other payment information',
-  'Visit the Church Center portal.',
-  'choose Give if that option is available',
-  'This is not a direct donation form',
+  'Give through Church Center.',
+  'Use the button below to give through Church Center',
+  'Church Center handles online gifts',
   'tel:+18146529287',
   'href="contact.html"'
 ]) assert(give.includes(marker), `Give: safeguard missing: ${marker}`);
@@ -107,15 +107,15 @@ const giveAnchors = [...give.matchAll(/<a\b([^>]*)>/gi)].map(match => ({
 assert(giveAnchors.every(({ href }) => href && !/^(?:javascript|data|file|ftp):|^\/\//i.test(href)),
   'Give: missing or unsafe anchor URL');
 const giveOutboundAnchors = giveAnchors.filter(({ href }) => /^https?:\/\//i.test(href));
-assert(giveOutboundAnchors.length === 1 && giveOutboundAnchors[0].href === approvedChurchCenterHome,
-  `Give: only one exact pastor-supplied Church Center HOME anchor allowed: ${giveOutboundAnchors.map(a => a.href).join(', ')}`);
+assert(giveOutboundAnchors.length === 1 && giveOutboundAnchors[0].href === approvedGivingUrl,
+  `Give: only one exact owner-confirmed Church Center giving anchor allowed: ${giveOutboundAnchors.map(a => a.href).join(', ')}`);
 if (giveOutboundAnchors.length === 1) {
   const approvedAnchor = giveOutboundAnchors[0].tag;
   const rel = approvedAnchor.match(/\brel\s*=\s*(["'])([^"']*)\1/i)?.[2].toLowerCase().split(/\s+/) || [];
   assert(/\btarget\s*=\s*(["'])_blank\1/i.test(approvedAnchor) && rel.includes('noopener') && rel.includes('noreferrer'),
     'Give: Church Center outbound link must open in a protected new tab');
-  assert(/Open Church Center/i.test(give),
-    'Give: accessible Open Church Center action must be present');
+  assert(/Give Online/i.test(give),
+    'Give: accessible Give Online action must be present');
 }
 
 const mainCss = read('assets/css/main.css');

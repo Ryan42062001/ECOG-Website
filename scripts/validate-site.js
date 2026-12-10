@@ -178,8 +178,8 @@ for (const [file, pattern] of [
 ]) assert(!pattern.test(read(file)), `${file}: production-visible media placeholder wording remains`);
 
 const give = read('give.html');
-// P08: fail closed for every outbound Give-page link except the exact church-supplied HOME URL.
-const approvedChurchCenterHome = 'https://everettcog.churchcenter.com/home';
+// P08: fail closed for every outbound Give-page link except the exact owner-confirmed giving URL.
+const approvedGivingUrl = 'https://everettcog.churchcenter.com/giving';
 const giveAnchors = [...give.matchAll(/<a\b([^>]*)>/gi)].map(match => ({
   tag: match[0],
   href: match[1].match(/\bhref\s*=\s*(["'])(.*?)\1/i)?.[2] || ''
@@ -187,8 +187,8 @@ const giveAnchors = [...give.matchAll(/<a\b([^>]*)>/gi)].map(match => ({
 assert(giveAnchors.every(({ href }) => href && !/^(?:javascript|data|file|ftp):|^\/\//i.test(href)),
   'give.html: missing or unsafe anchor URL');
 const giveOutboundAnchors = giveAnchors.filter(({ href }) => /^https?:\/\//i.test(href));
-assert(giveOutboundAnchors.length === 1 && giveOutboundAnchors[0].href === approvedChurchCenterHome,
-  `give.html: only one exact pastor-supplied Church Center HOME anchor allowed: ${giveOutboundAnchors.map(a => a.href).join(', ')}`);
+assert(giveOutboundAnchors.length === 1 && giveOutboundAnchors[0].href === approvedGivingUrl,
+  `give.html: only one exact owner-confirmed Church Center giving anchor allowed: ${giveOutboundAnchors.map(a => a.href).join(', ')}`);
 if (giveOutboundAnchors.length === 1) {
   const link = giveOutboundAnchors[0].tag;
   const rel = link.match(/\brel\s*=\s*(["'])([^"']*)\1/i)?.[2].toLowerCase().split(/\s+/) || [];

@@ -945,9 +945,9 @@ test('P07 map panels are explicit choices, never Google-exclusive click surfaces
 // ECOG-P08: donor destination, QR bytes and source integrity. Historical tests
 // above remain byte-for-byte unchanged. These are NOT recipient bank checks.
 const {createHash: p08Hash} = require('node:crypto');
-const p08Portal = 'https://everettcog.churchcenter.com/home';
+const p08Portal = 'https://everettcog.churchcenter.com/giving';
 const p08SvgPath = 'assets/images/giving-church-center-qr.svg';
-const p08SvgSha256 = '3982d43a3de6f874a566ff7a31fab1527cc5925125c6409fb37b0109e00db094';
+const p08SvgSha256 = 'e0843eaa2999f66b06ded5eefefac1a90052f40da91753d43844349e31f92520';
 // SVG was independently decoded with OpenCV QRCodeDetector after rasterization.
 // SHA-256 pins that exact decoded pattern, not a verified financial recipient.
 function p08Home() {return fs.readFileSync(path.join(checkoutRoot,'index.html'),'utf8')}
@@ -958,7 +958,7 @@ function p08SourceProblems(home,give,svg) {
   if(!home.includes('href="tel:+18146529287">814-652-9287</a>')) problems.push('phone href/text changed');
   if(!home.includes('href="'+p08Portal+'"')) problems.push('homepage Church Center portal mismatch');
   if(!give.includes('href="'+p08Portal+'"')) problems.push('Give page Church Center portal mismatch');
-  if(home.includes('churchcenter.com/giving')||give.includes('churchcenter.com/giving')) problems.push('unverified giving path');
+  if(home.includes('churchcenter.com/home')||give.includes('churchcenter.com/home')) problems.push('obsolete home portal');
   if(!home.includes('src="'+p08SvgPath+'"')) problems.push('homepage QR asset missing');
   if(p08Hash('sha256').update(svg).digest('hex')!==p08SvgSha256) problems.push('QR image differs from independently decoded bytes');
   return problems;
@@ -975,10 +975,10 @@ test('P08 homepage strip has four exact cells, phone third and local Church Cent
   assert.ok(positions.every(x=>x>=0)&&positions.every((v,i)=>i===0||v>positions[i-1]),'exact box order');
   assert.equal((section[0].match(/tel:\+18146529287/g)||[]).length,1);
   assert.match(section[0],/814-652-9287<\/a>/);
-  assert.match(section[0],/alt="QR code opening the pastor-provided Church Center home portal"/);
-  assert.match(section[0],/href="https:\/\/everettcog\.churchcenter\.com\/home" target="_blank" rel="noopener noreferrer"/);
-  assert.match(section[0],/Open Church Center<span class="sr-only"> \(opens in a new tab\)<\/span>/);
-  assert.match(section[0],/Choose Give there, if available/);
+  assert.match(section[0],/alt="QR code for the Everett Church of God giving page"/);
+  assert.match(section[0],/href="https:\/\/everettcog\.churchcenter\.com\/giving" target="_blank" rel="noopener noreferrer"/);
+  assert.match(section[0],/Give Online<span class="sr-only"> \(opens in a new tab\)<\/span>/);
+  assert.match(section[0],/Scan to give/);
   assert.deepEqual(p08SourceProblems(home,p08Give(),p08Svg()),[]);
 });
 
@@ -991,7 +991,7 @@ test('P08 independently decoded QR SVG bytes, four-module quiet zone and no scri
   assert.match(xml,/fill="#000" shape-rendering="crispEdges"/);
   assert.doesNotMatch(xml,/<script\b|<foreignObject\b|(?:href|onload|onclick)=/i);
   const runs=[...xml.matchAll(/M(\d+) (\d+)h(\d+)v1h-(\d+)z/g)];
-  assert.equal(runs.length,296);
+  assert.equal(runs.length,278);
   for(const m of runs){
     const x=Number(m[1]),y=Number(m[2]),width=Number(m[3]);
     assert.equal(width,Number(m[4]));
@@ -999,16 +999,16 @@ test('P08 independently decoded QR SVG bytes, four-module quiet zone and no scri
   }
 });
 
-test('P08 giving page correctly identifies home portal and retains safer alternatives',()=>{
+test('P08 giving page correctly identifies direct giving page and retains safer alternatives',()=>{
   const give=p08Give();
-  assert.match(give,/Visit the Church Center portal/);
-  assert.match(give,/choose Give if that option is available/);
-  assert.match(give,/This is not a direct donation form/);
-  assert.match(give,/href="https:\/\/everettcog\.churchcenter\.com\/home" target="_blank" rel="noopener noreferrer"/);
+  assert.match(give,/Give through Church Center/);
+  assert.match(give,/Use the button below to give through Church Center/);
+  assert.match(give,/Church Center handles online gifts/);
+  assert.match(give,/href="https:\/\/everettcog\.churchcenter\.com\/giving" target="_blank" rel="noopener noreferrer"/);
   assert.match(give,/href="tel:\+18146529287"/);
   assert.match(give,/href="contact.html"/);
   assert.match(give,/will not collect or store your card, bank account/);
-  assert.doesNotMatch(give,/<form\b|<input\b|churchcenter\.com\/giving|secure giving link is being prepared|verified giving link will open/i);
+  assert.doesNotMatch(give,/<form\b|<input\b|churchcenter\.com\/home|secure giving link is being prepared|verified giving link will open/i);
 });
 
 test('P08 homepage QR CSS preserves desktop four, tablet two and mobile one with focus',()=>{

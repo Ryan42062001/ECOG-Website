@@ -1,5 +1,12 @@
 # ECOG-P08 — Homepage Phone Position & Verified Giving QR
 
+## Direct giving revision · PR #38
+
+The owner confirmed that https://everettcog.churchcenter.com/giving opens the church giving page. Both visitor actions and the replacement static QR use that exact URL. The SVG retains its 196px dimensions and four-module white border. SHA-256: `e0843eaa2999f66b06ded5eefefac1a90052f40da91753d43844349e31f92520`. The receiving account still requires church-admin confirmation. Current CI and preview evidence belongs to the revision commit on PR #38. Fresh independent review and final production approval are pending. [Manager authorization](https://github.com/Ryan42062001/ECOG-Website/pull/38#issuecomment-7603833177).
+
+### Historical record before the direct giving revision
+
+
 **Current status:** PREVIEW_READY / PASTOR RECEIVING-ACCOUNT VERIFICATION + OWNER PREVIEW PENDING.
 **Risk:** HIGH donor/payment destination, LOW homepage layout; source remains NONPRODUCTION DRAFT.
 

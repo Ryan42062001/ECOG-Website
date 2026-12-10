@@ -310,6 +310,13 @@ This Closure Sync creates exactly one new docs-only DRAFT PR from `9c42eec7af733
 
 ## ECOG-P08 — Homepage Phone Position & Verified Giving QR
 
+## Direct giving revision · PR #38
+
+The owner confirmed that https://everettcog.churchcenter.com/giving opens the church giving page. Both visitor actions and the replacement static QR use that exact URL. The SVG retains its 196px dimensions and four-module white border. SHA-256: `e0843eaa2999f66b06ded5eefefac1a90052f40da91753d43844349e31f92520`. The receiving account still requires church-admin confirmation. Current CI and preview evidence belongs to the revision commit on PR #38. Fresh independent review and final production approval are pending. [Manager authorization](https://github.com/Ryan42062001/ECOG-Website/pull/38#issuecomment-7603833177).
+
+### Historical record before the direct giving revision
+
+
 - State (ECOG-P08): PREVIEW_READY — nonproduction owner review
 - Risk: HIGH for real-money donor destination; LOW for homepage cell order/layout
 - Binding Manager source authority: Issue #37, comment https://github.com/Ryan42062001/ECOG-Website/issues/37#issuecomment-6783047049
